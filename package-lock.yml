@@ -1,0 +1,4 @@
+packages:
+  - name: dbt_utils
+    tarball: https://codeload.github.com/dbt-labs/dbt-utils/tar.gz/1.3.1
+sha1_hash: 052838872fa283634874cf9e13950884cf30e891

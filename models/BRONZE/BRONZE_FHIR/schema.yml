@@ -1,0 +1,438 @@
+# version: 2
+
+# models:
+
+#   # Core reference
+#   - name: bronze_fhir__Patient
+#     description: "BRONZE_FHIR_Patient — Patient demographics (lean Bronze)."
+#     columns:
+#       - name: patient_id
+#         tests: [not_null, unique]
+#       - name: gender
+#       - name: birth_date
+#       - name: first_name
+#       - name: last_name
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+#       # optional lineage if you add it:
+#       # - name: _RAW_ENTRY_SK
+#       #   tests: [not_null, unique]
+#     tests:
+#       - dbt_utils.expression_is_true:
+#           name: patient_birthdate_not_future
+#           expression: "birth_date is null or birth_date <= current_date"
+#           config: {severity: warn}
+
+#   - name: bronze_fhir__Encounter
+#     description: "BRONZE_FHIR_Encounter — Encounter class/type & period."
+#     columns:
+#       - name: encounter_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests:
+#           - relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}
+#       - name: class_code
+#       - name: type_code
+#       - name: start_ts
+#       - name: end_ts
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+#       # - name: _RAW_ENTRY_SK   # optional
+#     tests:
+#       - dbt_utils.expression_is_true:
+#           name: encounter_period_valid
+#           expression: "end_ts is null or start_ts is null or end_ts >= start_ts"
+#           config: {severity: warn}
+
+#   # Clinical content
+#   - name: bronze_fhir__Observation
+#     description: "BRONZE_FHIR_Observation — Labs/vitals."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: encounter_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Encounter'), field: encounter_id, severity: warn}}]
+#       - name: status
+#       - name: category_code
+#       - name: loinc_code
+#       - name: value_numeric
+#       - name: value_unit
+#       - name: effective_ts
+#       - name: issued_ts
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+#       # - name: _RAW_ENTRY_SK   # optional
+#     tests:
+#       - dbt_utils.expression_is_true:
+#           name: observation_value_nonnegative
+#           expression: "value_numeric is null or value_numeric >= 0"
+#           config: {severity: warn}
+
+#   - name: bronze_fhir__Condition
+#     description: "BRONZE_FHIR_Condition — Diagnoses."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: encounter_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Encounter'), field: encounter_id, severity: warn}}]
+#       - name: clinical_status
+#       - name: verification_status
+#       - name: category_code
+#       - name: snomed_code
+#       - name: code_display
+#       - name: onset_ts
+#       - name: recorded_ts
+#       - name: abatement_ts
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+#     tests:
+#       - dbt_utils.expression_is_true:
+#           name: condition_onset_before_abatement
+#           expression: "abatement_ts is null or onset_ts is null or abatement_ts >= onset_ts"
+#           config: {severity: warn}
+
+#   - name: bronze_fhir__Procedure
+#     description: "BRONZE_FHIR_Procedure — Performed procedures."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: encounter_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Encounter'), field: encounter_id, severity: warn}}]
+#       - name: status
+#       - name: snomed_code
+#       - name: code_display
+#       - name: performed_start
+#       - name: performed_end
+#       - name: location_display
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+#     tests:
+#       - dbt_utils.expression_is_true:
+#           name: procedure_period_valid
+#           expression: "performed_end is null or performed_start is null or performed_end >= performed_start"
+#           config: {severity: warn}
+
+#   - name: bronze_fhir__MedicationRequest
+#     description: "BRONZE_FHIR_MedicationRequest — Orders."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: encounter_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Encounter'), field: encounter_id, severity: warn}}]
+#       - name: intent
+#       - name: status
+#       - name: authored_on
+#       - name: rxnorm_code
+#       - name: medication_display
+#       - name: dose_freq
+#       - name: dose_qty_value
+#       - name: requester_ref
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+#     tests:
+#       - dbt_utils.expression_is_true:
+#           name: medreq_dose_values_valid
+#           expression: "(dose_freq is null or dose_freq >= 0) and (dose_qty_value is null or dose_qty_value >= 0)"
+#           config: {severity: warn}
+
+#   - name: bronze_fhir__MedicationAdministration
+#     description: "BRONZE_FHIR_MedicationAdministration — Administered meds."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: encounter_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Encounter'), field: encounter_id, severity: warn}}]
+#       - name: status
+#       - name: rxnorm_code
+#       - name: medication_display
+#       - name: effective_ts
+#       - name: first_reason_ref
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+
+#   - name: bronze_fhir__Medication
+#     description: "BRONZE_FHIR_Medication — Drug catalog."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: status
+#       - name: rxnorm_code
+#       - name: medication_display
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+
+#   - name: bronze_fhir__Immunization
+#     description: "BRONZE_FHIR_Immunization — Vaccinations."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: encounter_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Encounter'), field: encounter_id, severity: warn}}]
+#       - name: status
+#       - name: occurrence_ts
+#       - name: cvx_code
+#       - name: vaccine_display
+#       - name: location_display
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+
+#   - name: bronze_fhir__DiagnosticReport
+#     description: "BRONZE_FHIR_DiagnosticReport — Reports/notes."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: encounter_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Encounter'), field: encounter_id, severity: warn}}]
+#       - name: status
+#       - name: report_code
+#       - name: effective_ts
+#       - name: issued_ts
+#       - name: content_type
+#       - name: content_base64
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+
+#   - name: bronze_fhir__DocumentReference
+#     description: "BRONZE_FHIR_DocumentReference — Clinical document metadata."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: status
+#       - name: type_code
+#       - name: category_code
+#       - name: doc_date
+#       - name: ctx_start
+#       - name: ctx_end
+#       - name: content_type
+#       - name: content_base64
+#       - name: author_display
+#       - name: custodian_display
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+#     tests:
+#       - dbt_utils.expression_is_true:
+#           name: docref_context_period_valid
+#           expression: "ctx_end is null or ctx_start is null or ctx_end >= ctx_start"
+#           config: {severity: warn}
+
+#   - name: bronze_fhir__CarePlan
+#     description: "BRONZE_FHIR_CarePlan — Plan of care."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: encounter_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Encounter'), field: encounter_id, severity: warn}}]
+#       - name: status
+#       - name: intent
+#       - name: period_start
+#       - name: period_end
+#       - name: category_code
+#       - name: activity_code
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+#     tests:
+#       - dbt_utils.expression_is_true:
+#           name: careplan_period_valid
+#           expression: "period_end is null or period_start is null or period_end >= period_start"
+#           config: {severity: warn}
+
+#   - name: bronze_fhir__CareTeam
+#     description: "BRONZE_FHIR_CareTeam — Team members/roles."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: encounter_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Encounter'), field: encounter_id, severity: warn}}]
+#       - name: status
+#       - name: period_start
+#       - name: period_end
+#       - name: managing_org
+#       - name: participant_count
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+
+#   - name: bronze_fhir__Device
+#     description: "BRONZE_FHIR_Device — Devices associated with patients."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: status
+#       - name: type_code
+#       - name: type_display
+#       - name: distinct_identifier
+#       - name: serial_number
+#       - name: lot_number
+#       - name: manufacture_dt
+#       - name: expiration_dt
+#       - name: udi_device_id
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+
+#   - name: bronze_fhir__ImagingStudy
+#     description: "BRONZE_FHIR_ImagingStudy — Imaging episodes."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: encounter_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Encounter'), field: encounter_id, severity: warn}}]
+#       - name: status
+#       - name: started_ts
+#       - name: number_of_series
+#       - name: number_of_instances
+#       - name: modality_code
+#       - name: procedure_code
+#       - name: location_display
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+#     tests:
+#       - dbt_utils.expression_is_true:
+#           name: imaging_counts_nonnegative
+#           expression: "(number_of_series is null or number_of_series >= 0) and (number_of_instances is null or number_of_instances >= 0)"
+#           config: {severity: warn}
+
+#   - name: bronze_fhir__SupplyDelivery
+#     description: "BRONZE_FHIR_SupplyDelivery — Supplies delivered."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: status
+#       - name: occurrence_ts
+#       - name: type_code
+#       - name: item_code
+#       - name: item_display
+#       - name: qty_value
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+#     tests:
+#       - dbt_utils.expression_is_true:
+#           name: supply_qty_nonnegative
+#           expression: "qty_value is null or qty_value >= 0"
+#           config: {severity: warn}
+
+#   # Financial artifacts
+#   - name: bronze_fhir__Claim
+#     description: "BRONZE_FHIR_Claim — Submitted claims."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: status
+#       - name: claim_type
+#       - name: created_ts
+#       - name: billable_start
+#       - name: billable_end
+#       - name: provider_display
+#       - name: facility_display
+#       - name: total_value
+#       - name: priority_code
+#       - name: item_count
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+#     tests:
+#       - dbt_utils.expression_is_true:
+#           name: claim_total_nonnegative
+#           expression: "total_value is null or total_value >= 0"
+#           config: {severity: warn}
+#       - dbt_utils.expression_is_true:
+#           name: claim_billable_period_valid
+#           expression: "billable_end is null or billable_start is null or billable_end >= billable_start"
+#           config: {severity: warn}
+
+#   - name: bronze_fhir__ExplanationOfBenefit
+#     description: "BRONZE_FHIR_ExplanationOfBenefit — Adjudicated claim details."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: created_ts
+#       - name: billable_start
+#       - name: billable_end
+#       - name: claim_type
+#       - name: status
+#       - name: outcome
+#       - name: total_amount
+#       - name: insurer_display
+#       - name: facility_display
+#       - name: external_id
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+#     tests:
+#       - dbt_utils.expression_is_true:
+#           name: eob_total_nonnegative
+#           expression: "total_amount is null or total_amount >= 0"
+#           config: {severity: warn}
+#       - dbt_utils.expression_is_true:
+#           name: eob_billable_period_valid
+#           expression: "billable_end is null or billable_start is null or billable_end >= billable_start"
+#           config: {severity: warn}
+
+#   # Audit / lineage
+#   - name: bronze_fhir__Provenance
+#     description: "BRONZE_FHIR_Provenance — Who/what/when recorded."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: recorded_ts
+#       - name: agent_count
+#       - name: first_agent_type
+#       - name: first_agent_who_ref
+#       - name: first_target_id
+#       - name: target_count
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+
+#   # Misc
+#   - name: bronze_fhir__AllergyIntolerance
+#     description: "BRONZE_FHIR_AllergyIntolerance — Allergies & intolerances."
+#     columns:
+#       - name: resource_id
+#         tests: [not_null, unique]
+#       - name: patient_id
+#         tests: [{relationships: {to: ref('bronze_fhir__Patient'), field: patient_id, severity: warn}}]
+#       - name: type
+#       - name: clinical_status
+#       - name: verification_status
+#       - name: category
+#       - name: criticality
+#       - name: snomed_code
+#       - name: code_display
+#       - name: recorded_ts
+#       - name: reaction_count
+#       - name: _INGESTED_TS
+#         tests: [not_null]
+
+
+# with src as (
+#   select entry_sk as _RAW_ENTRY_SK, resource_id, resource_type, raw_resource
+#   from {{ ref('fhir__raw_entry') }}
+#   where resource_type = 'Observation'
+# )
+# -- in final SELECT: include _RAW_ENTRY_SK and _INGESTED_TS

@@ -1,0 +1,65 @@
+version: 2
+
+sources:
+  - name: BRONZE_FHIR
+    schema: BRONZE_FHIR
+    tables:
+      - name: BRONZE_FHIR_Provenance
+      - name: BRONZE_FHIR_AllergyIntolerance
+      - name: BRONZE_FHIR_Patient
+      - name: BRONZE_FHIR_Encounter
+      - name: BRONZE_FHIR_Observation
+      - name: BRONZE_FHIR_MedicationRequest
+      - name: BRONZE_FHIR_Medication
+      - name: BRONZE_FHIR_MedicationAdministration
+      - name: BRONZE_FHIR_Condition
+      - name: BRONZE_FHIR_Immunization
+      - name: BRONZE_FHIR_Claim
+      - name: BRONZE_FHIR_ClaimSupportingInfo
+      - name: BRONZE_FHIR_ClaimDiagnosis
+      - name: BRONZE_FHIR_ClaimProcedure
+      - name: BRONZE_FHIR_ClaimItem      
+      - name: BRONZE_FHIR_ExplanationOfBenefit
+      - name: BRONZE_FHIR_CarePlan
+      - name: BRONZE_FHIR_CareTeam
+      - name: BRONZE_FHIR_ImagingStudy
+      - name: BRONZE_FHIR_Device
+      - name: BRONZE_FHIR_SupplyDelivery
+      - name: BRONZE_FHIR_DiagnosticReport
+      - name: BRONZE_FHIR_DocumentReference
+      - name: BRONZE_FHIR_Procedure
+
+  - name: BRONZE_CSV
+    schema: BRONZE_CSV
+    tables:
+      - name: BRONZE_CSV_PATIENTS
+      - name: BRONZE_CSV_ENCOUNTERS
+      - name: BRONZE_CSV_OBSERVATIONS
+      - name: BRONZE_CSV_MEDICATIONS
+      - name: BRONZE_CSV_IMMUNIZATIONS
+      - name: BRONZE_CSV_CONDITIONS
+      - name: BRONZE_CSV_CLAIMS
+      - name: BRONZE_CSV_CLAIMS_TRANSACTIONS
+      - name: BRONZE_CSV_PROVIDERS
+      - name: BRONZE_CSV_ORGANIZATIONS
+      - name: BRONZE_CSV_PAYERS
+      - name: BRONZE_CSV_PAYER_TRANSITIONS
+      - name: BRONZE_CSV_PROCEDURES
+      - name: BRONZE_CSV_IMAGING_STUDIES
+      - name: BRONZE_CSV_DEVICES
+      - name: BRONZE_CSV_CAREPLANS
+      - name: BRONZE_CSV_SUPPLIES
+      - name: BRONZE_CSV_ALLERGIES
+
+  - name: BRONZE_HL7
+    schema: BRONZE_HL7
+    tables:
+      - name: BRONZE_HL7_PATIENT
+      - name: BRONZE_HL7_ENCOUNTER
+      - name: BRONZE_HL7_OBSERVATION
+      - name: BRONZE_HL7_ORDER
+      - name: BRONZE_HL7_DIAGNOSIS
+      - name: BRONZE_HL7_INSURANCE
+      - name: BRONZE_HL7_PROVIDER
+      - name: BRONZE_HL7_ALLERGY
+      - name: BRONZE_HL7_GUARANTOR

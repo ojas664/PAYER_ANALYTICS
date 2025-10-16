@@ -1,0 +1,37 @@
+version: 2
+sources:
+  - name: raw
+    schema: RAW
+    loader: snowpipe
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+    tables:
+      - name: fhir_raw            # physical: RAW.FHIR_RAW (rename here if your table differs)
+        description: "FHIR bundles/resources landed by Snowpipe from S3."
+        loaded_at_field: LOAD_TS  # adjust if your column name differs
+        freshness:
+          warn_after: {count: 4, period: hour}
+          error_after: {count: 24, period: hour}
+        columns:
+          - name: SRC_FILE
+            description: "Original S3 object path/filename."
+          - name: LOAD_TS
+            description: "Ingestion timestamp (Snowpipe)."
+          - name: RAW_BUNDLE
+            description: "Raw JSON/VARIANT payload for the FHIR file or bundle."
+
+  - name: raw_hl7
+    schema: RAW_HL7
+    tables:
+      - name: patient_raw
+      - name: allergy_raw
+      - name: encounter_raw
+      - name: order_raw
+      - name: observation_raw
+      - name: diagnosis_raw
+      - name: insurance_raw
+      - name: guarantor_raw
+      - name: provider_raw
+      # - name: next_of_kin_raw

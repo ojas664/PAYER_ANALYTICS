@@ -1,0 +1,44 @@
+version: 2
+
+sources:
+
+  # =========================
+  # SILVER_CLINICAL  (models promoted as sources)
+  # =========================
+
+  - name: silver_clinical
+    database: PAYER_ANALYTICS
+    schema: SILVER_CLINICAL
+    loader: dbt
+    tables:
+      - name: OBSERVATION
+      - name: ALLERGY
+      - name: CLAIM
+      - name: ENCOUNTER
+
+  # =========================
+  # SILVER_ID_MAPS
+  # =========================
+
+  - name: silver_id_maps
+    database: PAYER_ANALYTICS
+    schema: SILVER_ID_MAPS
+    loader: dbt
+    tables:
+      - name: PATIENT_XWALK
+      - name: ENCOUNTER_XWALK
+      - name: PAYER_ID_MAP
+      - name: ORG_ID_MAP
+
+  # =========================
+  # SILVER_FINANCIAL
+  # =========================
+
+  - name: silver_financial
+    database: PAYER_ANALYTICS
+    schema: SILVER_FINANCIAL
+    loader: dbt
+    tables:
+      - name: CLAIM_PROCEDURE
+      - name: EXPLANATION_OF_BENEFIT
+      - name: CLAIM

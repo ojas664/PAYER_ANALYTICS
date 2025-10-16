@@ -1,0 +1,18 @@
+# version: 2
+# models:
+#   - name: bronze_hl7__patient
+#     columns:
+#       - name: patient_id
+#         tests: [not_null]
+#   - name: bronze_hl7__encounter
+#     columns:
+#       - name: encounter_id
+#         tests: [not_null]
+#   - name: bronze_hl7__order
+#     columns:
+#       - name: order_id
+#         tests: [not_null]
+#   - name: bronze_hl7__observation
+#     columns:
+#       - name: result_id
+#         tests: [not_null]

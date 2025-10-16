@@ -1,0 +1,6 @@
+fhir_class_code,encounterclass_csv
+AMB,wellness
+IMP,inpatient
+EMER,emergency
+OBS,observation
+VR,virtual
